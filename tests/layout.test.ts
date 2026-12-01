@@ -23,6 +23,7 @@ describe('responsive toolbar positioning', () => {
     'fully overrides desktop bottom positioning on mobile %s',
     async position => {
       const style = await getToolbarStyles(position)
+
       expect(style.transform).toBe('none')
       expect(style.bottom).toBe('15%')
     },
@@ -30,6 +31,7 @@ describe('responsive toolbar positioning', () => {
 
   it('keeps centering when mobile positioning remains bottom', async () => {
     const style = await getToolbarStyles('bottom')
+
     expect(style.transform).toBe('translateX(-50%)')
   })
 })

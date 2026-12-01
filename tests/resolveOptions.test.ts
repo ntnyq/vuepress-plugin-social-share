@@ -15,6 +15,7 @@ const options: SocialSharePluginOptionsWithDefaults = {
 describe('page configuration', () => {
   it('resolves appearance from props, page, plugin and the legacy default', () => {
     const plugin = { ...options, variant: 'compact' } as const
+
     expect(resolveSocialShareOptions(options).variant).toBe('default')
     expect(resolveSocialShareOptions(plugin).variant).toBe('compact')
     expect(
@@ -35,6 +36,7 @@ describe('page configuration', () => {
       { networks: ['wechat'], isPlain: true, hideWhenPrint: true },
       { networks: [], isPlain: false, hideWhenPrint: false },
     )
+
     expect(resolved.networks).toStrictEqual([])
     expect(resolved.isPlain).toBe(false)
     expect(resolved.hideWhenPrint).toBe(false)
@@ -45,6 +47,7 @@ describe('page configuration', () => {
       networks: ['wechat', 'unknown', 'twitter', 'wechat'],
       isPlain: false,
     })
+
     expect(resolved.networks.map(network => network.name)).toStrictEqual([
       'wechat',
       'twitter',

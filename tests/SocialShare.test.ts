@@ -50,6 +50,7 @@ function renderSocialShare(networks?: string[], variant?: SocialShareVariant) {
 describe('social share networks', () => {
   it('renders the labeled panel safely on the server without native sharing', async () => {
     const html = await renderSocialShare(['copy', 'native', 'wechat'], 'panel')
+
     expect(html).toContain('social-share-quick-actions')
     expect(html).toContain('social-share-platform-grid')
     expect(html).toContain('social-share-label')
@@ -67,6 +68,7 @@ describe('social share networks', () => {
         globalLayout: { variant },
       })
       const html = await renderToString(app)
+
       expect(html).toContain(`data-variant="${variant}"`)
       expect(html).toContain('aria-expanded="false"')
       expect(html).not.toContain('role="dialog"')
@@ -75,6 +77,7 @@ describe('social share networks', () => {
 
   it('renders copying safely in SSR and defers native support detection', async () => {
     const html = await renderSocialShare(['copy', 'native'])
+
     expect(html).toContain('Share with Copy link')
     expect(html).not.toContain('System share')
   })

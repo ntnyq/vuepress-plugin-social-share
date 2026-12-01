@@ -139,11 +139,13 @@ function getElement<ElementType extends HTMLElement>(
 
 function share(container: HTMLElement) {
   getButton(container).click()
+
   expect(window.open).toHaveBeenCalledWith(
     expect.any(String),
     'sharer',
     expect.any(String),
   )
+
   return new URL(String(vi.mocked(window.open).mock.calls.at(-1)?.[0]))
 }
 
@@ -442,7 +444,9 @@ describe('social sharing browser integration', () => {
 
       getButton(container).click()
       getButton(container).click()
+
       expect(window.focus).toHaveBeenCalledTimes(2)
+
       unmount()
 
       expect(vi.getTimerCount()).toBe(0)
@@ -484,6 +488,7 @@ describe('social sharing browser integration', () => {
           'dialog[aria-modal="true"]',
         )!
         const closeButton = dialog?.querySelector('button')
+
         expect(dialog?.hasAttribute('open')).toBe(true)
         expect(closeButton?.textContent).toBe('关闭二维码')
         expect(document.activeElement).toBe(closeButton)
@@ -553,6 +558,7 @@ describe('social sharing browser integration', () => {
         'https://example.com/guide/',
         expect.objectContaining({ errorCorrectionLevel: 'H', width: 250 }),
       )
+
       document.querySelector<HTMLElement>('.social-share-overlay')?.click()
 
       expect(document.querySelector('.social-share-overlay')).toBeNull()
@@ -569,6 +575,7 @@ describe('social sharing browser integration', () => {
       await vi.dynamicImportSettled()
       getButton(container).click()
       await vi.dynamicImportSettled()
+
       expect(renderQRCode).toHaveBeenCalledTimes(2)
 
       second.resolve('data:image/png;base64,bmV3')
@@ -586,6 +593,7 @@ describe('social sharing browser integration', () => {
       const { container, unmount } = mountSocialShare({ networks: ['qrcode'] })
       getButton(container).click()
       await vi.dynamicImportSettled()
+
       expect(document.querySelector('.social-share-overlay')).not.toBeNull()
 
       unmount()
@@ -599,6 +607,7 @@ describe('social sharing browser integration', () => {
       const { container, unmount } = mountSocialShare({ networks: ['qrcode'] })
       getButton(container).click()
       await vi.dynamicImportSettled()
+
       expect(renderQRCode).toHaveBeenCalledWith(
         'https://example.com/guide/',
         expect.any(Object),
@@ -630,9 +639,13 @@ describe('social sharing browser integration', () => {
       await vi.dynamicImportSettled()
 
       expect(document.querySelectorAll('.social-share-overlay')).toHaveLength(1)
+
       first.unmount()
+
       expect(document.querySelectorAll('.social-share-overlay')).toHaveLength(1)
+
       second.unmount()
+
       expect(document.querySelector('.social-share-overlay')).toBeNull()
     })
 
@@ -656,7 +669,9 @@ describe('social sharing browser integration', () => {
   describe('page options and locale routing', () => {
     it('updates inline options and labels when the route changes', async () => {
       const { container } = mountSocialShare({ networks: undefined })
+
       expect(getButton(container).title).toBe('Twitter')
+
       frontmatter.value = {
         socialShare: {
           networks: ['wechat'],
@@ -667,6 +682,7 @@ describe('social sharing browser integration', () => {
       pageLang.value = 'zh-CN'
       routeLocale.value = '/zh/'
       await nextTick()
+
       expect(getButton(container).getAttribute('aria-label')).toBe(
         '分享到 Wechat',
       )
@@ -677,8 +693,10 @@ describe('social sharing browser integration', () => {
         container.querySelector<HTMLElement>('.social-share-icon-svg')?.style
           .color,
       ).toBe('')
+
       frontmatter.value = { socialShare: { networks: [] } }
       await nextTick()
+
       expect(container.querySelector('button')).toBeNull()
     })
 
@@ -689,6 +707,7 @@ describe('social sharing browser integration', () => {
           locales: { '/': { networkLabels: { twitter: '<b>Custom</b>' } } },
         },
       )
+
       expect(getButton(container).getAttribute('aria-label')).toBe(
         'Share with <b>Custom</b>',
       )
@@ -699,15 +718,21 @@ describe('social sharing browser integration', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const { container } = mountSocialShare({}, {}, { global: true })
       const trigger = getButton(container)
+
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
+
       const panelId = trigger.getAttribute('aria-controls')
       trigger.click()
       await nextTick()
+
       expect(trigger.getAttribute('aria-expanded')).toBe('true')
       expect(container.querySelector(`[id="${panelId}"]`)).not.toBeNull()
+
       pageLang.value = 'zh-CN'
       await nextTick()
+
       expect(trigger.getAttribute('aria-label')).toBe('收起分享')
+
       for (const page of [
         { socialShare: { networks: [] } },
         { socialShare: { networks: ['invalid'] } },
@@ -717,14 +742,18 @@ describe('social sharing browser integration', () => {
         frontmatter.value = page
         // oxlint-disable-next-line no-await-in-loop -- Each route must finish rendering before the next navigation.
         await nextTick()
+
         // oxlint-disable-next-line vitest/max-expects -- This loop checks each independent disabling rule.
         expect(container.querySelector('.social-share-global')).toBeNull()
       }
+
       expect(warn).toHaveBeenCalledWith(
         '[social-share] Unknown network: invalid',
       )
+
       frontmatter.value = {}
       await nextTick()
+
       // oxlint-disable-next-line vitest/max-expects -- Navigation must also restore the trigger.
       expect(container.querySelector('.social-share-global')).not.toBeNull()
     })
@@ -764,6 +793,7 @@ describe('social sharing browser integration', () => {
         },
       )
       getButton(container).click()
+
       expect(window.open).not.toHaveBeenCalled()
       expect(globalEvent).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ status: 'cancelled' }),
@@ -786,6 +816,7 @@ describe('social sharing browser integration', () => {
       )
       getButton(container).click()
       await vi.dynamicImportSettled()
+
       expect(renderQRCode).toHaveBeenCalledWith(
         'https://patched.example/',
         expect.any(Object),
@@ -808,6 +839,7 @@ describe('social sharing browser integration', () => {
           onShareEvent,
         },
       )
+
       expect(share(container).searchParams.get('text')).toBe('Patched')
       expect(onShareEvent).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ status: 'opened' }),
@@ -819,9 +851,11 @@ describe('social sharing browser integration', () => {
       const onShareEvent = vi.fn<(event: SocialShareEvent) => void>()
       const first = mountSocialShare({}, {}, { onShareEvent })
       getButton(first.container).click()
+
       expect(onShareEvent).toHaveBeenLastCalledWith(
         expect.objectContaining({ status: 'error', stage: 'action' }),
       )
+
       const error = new Error('Hook failed')
       const second = mountSocialShare(
         {},
@@ -834,6 +868,7 @@ describe('social sharing browser integration', () => {
         },
       )
       getButton(second.container).click()
+
       expect(onShareEvent).toHaveBeenLastCalledWith(
         expect.objectContaining({
           status: 'error',
@@ -857,6 +892,7 @@ describe('social sharing browser integration', () => {
         },
       )
       getButton(container).click()
+
       expect(window.open).not.toHaveBeenCalled()
       expect(onShareEvent).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -890,6 +926,7 @@ describe('social sharing browser integration', () => {
         )
         getButton(container).click()
         await nextTick()
+
         expect(localEvent).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({ status: 'opened' }),
         )
@@ -915,6 +952,7 @@ describe('social sharing browser integration', () => {
       await nextTick()
       pending.resolve('data:image/png;base64,dGVzdA==')
       await vi.dynamicImportSettled()
+
       expect(document.querySelector('.social-share-overlay')).toBeNull()
       expect(onShareEvent).not.toHaveBeenCalled()
     })
@@ -936,23 +974,30 @@ describe('social sharing browser integration', () => {
       )
       getButton(container).click()
       getButton(container).click()
+
       expect(writeText).toHaveBeenCalledExactlyOnceWith(
         'https://patched.example/?a=1&b=2',
       )
       expect(onShareEvent).not.toHaveBeenCalled()
+
       await nextTick()
+
       expect(getButton(container).disabled).toBe(true)
+
       // oxlint-disable-next-line unicorn/no-useless-undefined -- Promise<undefined> requires an explicit value.
       pending.resolve(undefined)
       await vi.waitFor(() => expect(getButton(container).disabled).toBe(false))
+
       expect(container.querySelector('[role="status"]')?.textContent).toBe(
         'Link copied',
       )
       expect(onShareEvent).toHaveBeenCalledWith(
         expect.objectContaining({ status: 'copied' }),
       )
+
       pageLang.value = 'zh-CN'
       await nextTick()
+
       // oxlint-disable-next-line vitest/max-expects -- Locale changes update already-visible feedback.
       expect(container.querySelector('[role="status"]')?.textContent).toBe(
         '链接已复制',
@@ -973,10 +1018,13 @@ describe('social sharing browser integration', () => {
       await vi.waitFor(() =>
         expect(container.querySelector('textarea')).not.toBeNull(),
       )
+
       expect(writeText).toHaveBeenCalledWith(
         '[Share test](https://example.com/guide/)',
       )
+
       const textarea = container.querySelector('textarea')
+
       expect(textarea?.value).toBe('[Share test](https://example.com/guide/)')
       expect(textarea?.readOnly).toBe(true)
       expect(onShareEvent).toHaveBeenCalledWith(
@@ -992,7 +1040,9 @@ describe('social sharing browser integration', () => {
       await vi.waitFor(() =>
         expect(first.container.querySelector('textarea')).not.toBeNull(),
       )
+
       expect(writeText).not.toHaveBeenCalled()
+
       vi.stubGlobal('isSecureContext', true)
       mockMissingNavigatorProperty('clipboard')
       const second = mountSocialShare({ networks: ['copy'] })
@@ -1007,7 +1057,9 @@ describe('social sharing browser integration', () => {
       mockMissingNavigatorProperty('share')
       const { container } = mountSocialShare({ networks: ['native'] })
       await nextTick()
+
       expect(container.querySelector('button')).toBeNull()
+
       const global = mountSocialShare(
         {},
         {
@@ -1018,6 +1070,7 @@ describe('social sharing browser integration', () => {
         { global: true },
       )
       await nextTick()
+
       expect(global.container.querySelector('button')).toBeNull()
     })
 
@@ -1034,12 +1087,14 @@ describe('social sharing browser integration', () => {
       await nextTick()
       getButton(container).click()
       getButton(container).click()
+
       expect(native).toHaveBeenCalledExactlyOnceWith({
         title: 'Share test',
         text: '',
         url: 'https://example.com/guide/',
       })
       expect(onShareEvent).not.toHaveBeenCalled()
+
       // oxlint-disable-next-line unicorn/no-useless-undefined -- Promise<undefined> requires an explicit value.
       pending.resolve(undefined)
       await vi.waitFor(() =>
@@ -1071,6 +1126,7 @@ describe('social sharing browser integration', () => {
           }),
         ),
       )
+
       expect(writeText).not.toHaveBeenCalled()
     })
 
@@ -1089,22 +1145,27 @@ describe('social sharing browser integration', () => {
       // oxlint-disable-next-line unicorn/no-useless-undefined -- Promise<undefined> requires an explicit value.
       pending.resolve(undefined)
       await nextTick()
+
       expect(onShareEvent).not.toHaveBeenCalled()
     })
   })
+
   describe('layout attributes', () => {
     it('preserves default layout and emits inline direction', () => {
       const global = mountSocialShare({}, {}, { global: true })
       const toolbar = global.container.querySelector<HTMLElement>(
         '.social-share-global',
       )
+
       expect(toolbar?.dataset).toMatchObject({
         position: 'right',
         direction: 'vertical',
         mobilePosition: 'right',
         mobileDirection: 'vertical',
       })
+
       const inline = mountSocialShare({ direction: 'vertical' })
+
       expect(
         inline.container.querySelector<HTMLElement>('.social-share')?.dataset
           .direction,
@@ -1123,6 +1184,7 @@ describe('social sharing browser integration', () => {
         },
         { global: true },
       )
+
       expect(
         container.querySelector<HTMLElement>('.social-share-global')?.dataset,
       ).toMatchObject({
@@ -1131,6 +1193,7 @@ describe('social sharing browser integration', () => {
         mobilePosition: 'bottom',
         mobileDirection: 'horizontal',
       })
+
       const inherited = mountSocialShare(
         {},
         {
@@ -1142,6 +1205,7 @@ describe('social sharing browser integration', () => {
         },
         { global: true },
       )
+
       expect(
         inherited.container.querySelector<HTMLElement>('.social-share-global')
           ?.dataset,
@@ -1153,6 +1217,7 @@ describe('social sharing browser integration', () => {
       })
     })
   })
+
   describe('share presentations', () => {
     it('applies dark icons after hydrating server-rendered light markup', async () => {
       const container = document.createElement('div')
@@ -1163,6 +1228,7 @@ describe('social sharing browser integration', () => {
       apps.add(app)
       app.mount(container)
       await nextTick()
+
       expect(getElement(container, '.social-share-icon-svg').style.color).toBe(
         BUILT_IN_NETWORKS.x.color.dark,
       )
@@ -1170,11 +1236,14 @@ describe('social sharing browser integration', () => {
 
     it('keeps the original toolbar and icon-only list by default', async () => {
       const { container } = mountSocialShare({}, {}, { global: true })
+
       expect(
         getElement(container, '.social-share-global').dataset.variant,
       ).toBe('toolbar')
+
       getButton(container).click()
       await nextTick()
+
       expect(container.querySelector('[role="dialog"]')).toBeNull()
       expect(container.querySelector('.social-share-label')).toBeNull()
       expect(getElement(container, '.social-share').dataset.variant).toBe(
@@ -1189,6 +1258,7 @@ describe('social sharing browser integration', () => {
       frontmatter.value.socialShare = { variant: 'compact' }
       const inherited = mountSocialShare()
       const override = mountSocialShare({ variant: 'default' })
+
       expect(
         getElement(inherited.container, '.social-share').dataset.variant,
       ).toBe('compact')
@@ -1216,6 +1286,7 @@ describe('social sharing browser integration', () => {
         },
         { global: true },
       )
+
       expect(
         getElement(container, '.social-share-global').dataset,
       ).toMatchObject({
@@ -1224,8 +1295,10 @@ describe('social sharing browser integration', () => {
         mobilePosition: 'bottom',
         mobileDirection: 'horizontal',
       })
+
       getButton(container).click()
       await nextTick()
+
       expect(
         getElement(container, '[role="dialog"]').getAttribute(
           'aria-labelledby',
@@ -1266,15 +1339,20 @@ describe('social sharing browser integration', () => {
         container,
         '.social-share-panel-close',
       )
+
       expect(document.activeElement).toBe(close)
+
       close.click()
       await nextTick()
+
       expect(document.activeElement).toBe(trigger)
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
+
       trigger.click()
       await nextTick()
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
       await nextTick()
+
       expect(document.activeElement).toBe(trigger)
       expect(container.querySelector('[role="dialog"]')).toBeNull()
     })
@@ -1290,15 +1368,18 @@ describe('social sharing browser integration', () => {
       )
       getButton(container).click()
       await nextTick()
+
       expect(
         getElement(container, '.social-share-global').dataset.variant,
       ).toBe('toolbar')
       expect(container.querySelector('[role="dialog"]')).toBeNull()
+
       frontmatter.value = {
         ...frontmatter.value,
         socialShare: { variant: 'compact', globalLayout: { variant: 'panel' } },
       }
       await nextTick()
+
       expect(
         getElement(container, '.social-share-global').dataset,
       ).toMatchObject({ variant: 'panel', position: 'left' })
@@ -1323,11 +1404,14 @@ describe('social sharing browser integration', () => {
       await nextTick()
       document.body.click()
       await nextTick()
+
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
+
       trigger.click()
       await nextTick()
       route.fullPath = '/next-page/'
       await nextTick()
+
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
     })
 
@@ -1357,8 +1441,11 @@ describe('social sharing browser integration', () => {
         expect(container.querySelector('textarea')).not.toBeNull(),
       )
       const text = getElement<HTMLTextAreaElement>(container, 'textarea')
+
       expect(text.value).toBe('https://example.com/guide/')
+
       text.focus()
+
       expect(text.selectionEnd).toBe(text.value.length)
       expect(container.querySelectorAll('[role="status"]')).toHaveLength(1)
       expect(
@@ -1384,15 +1471,18 @@ describe('social sharing browser integration', () => {
       await vi.dynamicImportSettled()
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
       await nextTick()
+
       expect(
         getElement(container, '.social-share-trigger').getAttribute(
           'aria-expanded',
         ),
       ).toBe('true')
+
       document
         .querySelector('dialog')
         ?.dispatchEvent(new Event('cancel', { cancelable: true }))
       await nextTick()
+
       expect(container.querySelector('[role="dialog"]')).not.toBeNull()
       expect(document.querySelector('.social-share-overlay')).toBeNull()
     })
@@ -1416,6 +1506,7 @@ describe('social sharing browser integration', () => {
           error,
         ),
       )
+
       expect(onShareEvent).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ status: 'copied' }),
       )
@@ -1439,6 +1530,7 @@ describe('social sharing browser integration', () => {
           error,
         ),
       )
+
       expect(second).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ status: 'copied' }),
       )
@@ -1466,6 +1558,7 @@ describe('social sharing browser integration', () => {
           error,
         ),
       )
+
       expect(initial).not.toHaveBeenCalled()
     })
 
@@ -1488,6 +1581,7 @@ describe('social sharing browser integration', () => {
           error,
         ),
       )
+
       expect(once).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ status: 'cancelled' }),
       )
@@ -1510,6 +1604,7 @@ describe('social sharing browser integration', () => {
       props['onShare-event'] = second
       await nextTick()
       getButton(container).click()
+
       expect(first).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ status: 'cancelled' }),
       )
@@ -1538,6 +1633,7 @@ describe('social sharing browser integration', () => {
         { onShareEvent },
       )
       getButton(container).click()
+
       expect(onShareEvent).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ status: 'opened' }),
       )
@@ -1563,6 +1659,7 @@ describe('social sharing browser integration', () => {
           'Markdown link copied',
         ),
       )
+
       expect(getButton(container).disabled).toBe(false)
       expect(writeText).toHaveBeenCalledWith(
         '[Share test](https://example.com/guide/)',
@@ -1587,6 +1684,7 @@ describe('social sharing browser integration', () => {
       await nextTick()
       getButton(container).click()
       await nextTick()
+
       expect(onShareEvent).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ status: 'error', error }),
       )
@@ -1605,6 +1703,7 @@ describe('social sharing browser integration', () => {
       )
       getButton(container).click()
       await vi.dynamicImportSettled()
+
       expect(onShareEvent).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ status: 'error', stage: 'action', error }),
       )
@@ -1622,6 +1721,7 @@ describe('social sharing browser integration', () => {
         },
       )
       getButton(container).click()
+
       expect(window.open).not.toHaveBeenCalled()
       expect(onShareEvent).toHaveBeenCalledWith(
         expect.objectContaining({ status: 'error', stage: 'before-share' }),

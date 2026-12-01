@@ -12,6 +12,7 @@ describe('locale resolution', () => {
       '/zh/',
       'zh-Hans-CN',
     )
+
     expect(locale.expand).toBe('展开分享')
     expect(locale.copied).toBe('链接已复制')
   })
@@ -36,6 +37,7 @@ describe('locale resolution', () => {
       '/zh/',
       'zh-CN',
     )
+
     expect(locale.expand).toBe('展开')
     expect(locale.copied).toBe('Root copied')
     expect(locale.collapse).toBe('收起分享')
